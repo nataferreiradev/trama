@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/nataferreiradev/trama/internal/mcp"
+	"github.com/nataferreiradev/trama/vault"
 )
 
 func cmdAppend(e *Env, args []string) error {
@@ -32,23 +33,7 @@ func cmdAppend(e *Env, args []string) error {
 		}
 		add = string(data)
 	}
-	if strings.TrimSpace(add) == "" {
-		return fmt.Errorf("nada para acrescentar")
-	}
-	var b strings.Builder
-	if !strings.HasSuffix(f.Content, "\n") {
-		b.WriteString("\n")
-	}
-	b.WriteString(add)
-	if !strings.HasSuffix(add, "\n") {
-		b.WriteString("\n")
-	}
-	out, err := os.OpenFile(f.Abs, os.O_APPEND|os.O_WRONLY, 0o644)
-	if err != nil {
-		return err
-	}
-	defer out.Close()
-	if _, err := out.WriteString(b.String()); err != nil {
+	if err := vault.Append(f, add); err != nil {
 		return err
 	}
 	e.printf("acrescentado em %s\n", f.Rel)

@@ -13,7 +13,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/nataferreiradev/trama/internal/wikilink"
+	"github.com/nataferreiradev/trama/wikilink"
 )
 
 // MarkerDir é o diretório que identifica a raiz de um vault.

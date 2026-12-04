@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/nataferreiradev/trama/internal/vault"
+	"github.com/nataferreiradev/trama/vault"
 )
 
 // Options configura uma busca.

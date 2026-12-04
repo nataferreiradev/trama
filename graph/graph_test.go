@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/nataferreiradev/trama/internal/vault"
+	"github.com/nataferreiradev/trama/vault"
 )
 
 func writeVault(t *testing.T, files map[string]string) *vault.Vault {

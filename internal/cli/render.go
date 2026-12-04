@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/nataferreiradev/trama/internal/graph"
-	"github.com/nataferreiradev/trama/internal/vault"
+	"github.com/nataferreiradev/trama/graph"
+	"github.com/nataferreiradev/trama/vault"
 )
 
 func cmdGraph(e *Env, args []string) error {

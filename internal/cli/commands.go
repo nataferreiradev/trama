@@ -8,14 +8,12 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"strings"
-	"time"
 
-	"github.com/nataferreiradev/trama/internal/graph"
-	"github.com/nataferreiradev/trama/internal/search"
-	"github.com/nataferreiradev/trama/internal/vault"
+	"github.com/nataferreiradev/trama/graph"
+	"github.com/nataferreiradev/trama/search"
+	"github.com/nataferreiradev/trama/vault"
 )
 
 func cmdInit(e *Env, args []string) error {
@@ -30,8 +28,6 @@ func cmdInit(e *Env, args []string) error {
 	e.printf("vault criado em %s\n", abs)
 	return nil
 }
-
-var unsafeName = regexp.MustCompile(`[<>:"/\\|?*\x00-\x1f]`)
 
 func cmdNew(e *Env, args []string) error {
 	fs := newFlagSet(e, "new")
@@ -50,34 +46,10 @@ func cmdNew(e *Env, args []string) error {
 	if err != nil {
 		return err
 	}
-	title := strings.Join(pos, " ")
-	name := strings.TrimSpace(unsafeName.ReplaceAllString(title, "-"))
-	p := filepath.Join(v.Root, filepath.FromSlash(*dir), name+".md")
-	if _, err := os.Stat(p); err == nil {
-		return fmt.Errorf("já existe: %s", p)
-	}
-	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
-		return err
-	}
-
-	var b strings.Builder
-	b.WriteString("---\n")
-	fmt.Fprintf(&b, "title: %s\n", title)
-	fmt.Fprintf(&b, "created: %s\n", time.Now().Format(time.RFC3339))
-	if *tags != "" {
-		parts := strings.Split(*tags, ",")
-		for i := range parts {
-			parts[i] = strings.TrimSpace(parts[i])
-		}
-		fmt.Fprintf(&b, "tags: [%s]\n", strings.Join(parts, ", "))
-	}
-	b.WriteString("---\n\n")
-	fmt.Fprintf(&b, "# %s\n\n", title)
-	if *body != "" {
-		b.WriteString(*body)
-		b.WriteString("\n")
-	}
-	if err := os.WriteFile(p, []byte(b.String()), 0o644); err != nil {
+	p, err := vault.CreateNote(v.Root, strings.Join(pos, " "), vault.NoteOptions{
+		Dir: *dir, Tags: strings.Split(*tags, ","), Body: *body,
+	})
+	if err != nil {
 		return err
 	}
 	rel, _ := filepath.Rel(v.Root, p)

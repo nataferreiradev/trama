@@ -146,10 +146,13 @@ Estrutura:
 
 ```
 cmd/trama/          ponto de entrada
-internal/wikilink/  parser de [[links]] e links Markdown
-internal/vault/     varredura, metadados e resolução de nomes
-internal/graph/     grafo, BFS, menor caminho, órfãos
-internal/search/    busca textual com escopo no grafo
+wikilink/           parser de [[links]] e links Markdown
+vault/              varredura, metadados e resolução de nomes
+graph/              grafo, BFS, menor caminho, órfãos
+search/             busca textual com escopo no grafo
 internal/cli/       subcomandos, renderização e ferramentas MCP
 internal/mcp/       servidor MCP (JSON-RPC 2.0 sobre stdio)
 ```
+
+`wikilink`, `vault`, `graph` e `search` são públicos e podem ser importados por
+outros módulos (como o [trama_web](../trama_web)).

@@ -10,8 +10,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/nataferreiradev/trama/internal/graph"
-	"github.com/nataferreiradev/trama/internal/vault"
+	"github.com/nataferreiradev/trama/graph"
+	"github.com/nataferreiradev/trama/vault"
 )
 
 // Version é sobrescrita via -ldflags no build.

@@ -5,8 +5,8 @@ package graph
 import (
 	"sort"
 
-	"github.com/nataferreiradev/trama/internal/vault"
-	"github.com/nataferreiradev/trama/internal/wikilink"
+	"github.com/nataferreiradev/trama/vault"
+	"github.com/nataferreiradev/trama/wikilink"
 )
 
 // Direction controla quais arestas uma travessia segue.
