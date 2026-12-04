@@ -10,7 +10,7 @@ import (
 )
 
 func cmdGraph(e *Env, args []string) error {
-	fs := newFlagSet(e, "graph", usageFor("graph"))
+	fs := newFlagSet(e, "graph")
 	depth := fs.Int("depth", 2, "saltos a partir da nota (-1 = ilimitado)")
 	dirFlag := fs.String("dir", "out", "direção dos links: out, in ou both")
 	format := fs.String("format", "tree", "tree, dot, mermaid ou json")

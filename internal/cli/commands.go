@@ -34,7 +34,7 @@ func cmdInit(e *Env, args []string) error {
 var unsafeName = regexp.MustCompile(`[<>:"/\\|?*\x00-\x1f]`)
 
 func cmdNew(e *Env, args []string) error {
-	fs := newFlagSet(e, "new", usageFor("new"))
+	fs := newFlagSet(e, "new")
 	tags := fs.String("tags", "", "tags separadas por vírgula")
 	dir := fs.String("dir", "", "subpasta onde criar a nota")
 	body := fs.String("body", "", "conteúdo inicial")
@@ -89,7 +89,7 @@ func cmdNew(e *Env, args []string) error {
 }
 
 func cmdAttach(e *Env, args []string) error {
-	fs := newFlagSet(e, "attach", usageFor("attach"))
+	fs := newFlagSet(e, "attach")
 	to := fs.String("to", "", "nota onde adicionar o link")
 	embed := fs.Bool("embed", false, "usar ![[...]] (embed) em vez de [[...]]")
 	dir := fs.String("dir", "attachments", "pasta de destino dentro do vault")
@@ -191,7 +191,7 @@ func copyFile(src, dst string) error {
 }
 
 func cmdLs(e *Env, args []string) error {
-	fs := newFlagSet(e, "ls", usageFor("ls"))
+	fs := newFlagSet(e, "ls")
 	notes := fs.Bool("notes", false, "apenas notas")
 	atts := fs.Bool("attachments", false, "apenas anexos")
 	tag := fs.String("tag", "", "filtrar por tag")
@@ -379,7 +379,7 @@ func lineAt(content string, n int) string {
 }
 
 func cmdSearch(e *Env, args []string) error {
-	fs := newFlagSet(e, "search", usageFor("search"))
+	fs := newFlagSet(e, "search")
 	from := fs.String("from", "", "restringe a busca à vizinhança desta nota no grafo")
 	depth := fs.Int("depth", 2, "saltos a partir de --from (-1 = ilimitado)")
 	dirFlag := fs.String("dir", "both", "direção dos links: out, in ou both")
@@ -443,7 +443,7 @@ func truncate(s string, n int) string {
 }
 
 func cmdContext(e *Env, args []string) error {
-	fs := newFlagSet(e, "context", usageFor("context"))
+	fs := newFlagSet(e, "context")
 	depth := fs.Int("depth", 1, "saltos a partir da nota (-1 = ilimitado)")
 	dirFlag := fs.String("dir", "out", "direção dos links: out, in ou both")
 	pos, err := parseFlags(fs, args)
@@ -477,7 +477,7 @@ func cmdContext(e *Env, args []string) error {
 }
 
 func cmdPath(e *Env, args []string) error {
-	fs := newFlagSet(e, "path", usageFor("path"))
+	fs := newFlagSet(e, "path")
 	dirFlag := fs.String("dir", "both", "direção dos links: out, in ou both")
 	pos, err := parseFlags(fs, args)
 	if err != nil {

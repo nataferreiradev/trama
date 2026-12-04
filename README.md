@@ -64,6 +64,10 @@ Tags vêm do frontmatter (`tags: [a, b]` ou lista YAML) e de `#tags` no corpo.
 | `broken` | links quebrados (sai com código 1 se houver — útil em CI) |
 | `tags` | tags e contagem |
 | `stats` | resumo do vault |
+| `append <nota>` | acrescenta texto ao fim da nota (`--text` ou entrada padrão) |
+| `mcp` | inicia o servidor MCP via stdio |
+
+Ajuda de qualquer comando: `trama <comando> --help` ou `trama help <comando>`.
 
 O vault é localizado por `--vault <dir>`, pela variável `TRAMA_VAULT` ou subindo diretórios até encontrar `.trama/`.
 
@@ -98,6 +102,39 @@ trama graph "Projeto Trama" --format mermaid               # cole num .md do Git
 trama graph --format json                                  # para outras ferramentas
 ```
 
+## Servidor MCP
+
+`trama mcp` expõe o vault para Claude e outros clientes [MCP](https://modelcontextprotocol.io) via stdio. Cada chamada relê o vault, então edições feitas por fora aparecem na hora.
+
+| Ferramenta | O que faz |
+|---|---|
+| `search` | busca textual, com `from`/`depth`/`dir` para restringir ao grafo |
+| `read` | conteúdo de uma nota ou anexo de texto |
+| `context` | nota + conteúdo de tudo que ela referencia |
+| `info`, `links`, `backlinks` | metadados e referências |
+| `graph`, `path` | navegação no grafo |
+| `list`, `overview` | listagem, estatísticas, tags, quebrados e órfãos |
+| `create_note`, `append_note` | escrita (as únicas que alteram o vault) |
+
+**Claude Code:**
+
+```sh
+claude mcp add trama -- trama mcp --vault /caminho/do/vault
+```
+
+**Claude Desktop** (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "trama": {
+      "command": "trama",
+      "args": ["mcp", "--vault", "C:\\Users\\voce\\notas"]
+    }
+  }
+}
+```
+
 ## Desenvolvimento
 
 ```sh
@@ -113,5 +150,6 @@ internal/wikilink/  parser de [[links]] e links Markdown
 internal/vault/     varredura, metadados e resolução de nomes
 internal/graph/     grafo, BFS, menor caminho, órfãos
 internal/search/    busca textual com escopo no grafo
-internal/cli/       subcomandos e renderização
+internal/cli/       subcomandos, renderização e ferramentas MCP
+internal/mcp/       servidor MCP (JSON-RPC 2.0 sobre stdio)
 ```

@@ -74,6 +74,8 @@ func init() {
 		{"broken", "", "links que apontam para arquivos inexistentes", cmdBroken},
 		{"tags", "", "lista tags e quantas notas usam cada uma", cmdTags},
 		{"stats", "", "resumo do vault", cmdStats},
+		{"append", "<nota> [--text texto]", "acrescenta texto ao fim da nota (sem --text, lê da entrada padrão)", cmdAppend},
+		{"mcp", "", "inicia o servidor MCP via stdio (para Claude e outros clientes)", cmdMCP},
 	}
 }
 
@@ -82,7 +84,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	e := &Env{Out: stdout, Err: stderr}
 	args = extractVaultFlag(args, &e.VaultFlag)
 
-	if len(args) == 0 || args[0] == "help" || args[0] == "-h" || args[0] == "--help" {
+	if len(args) >= 2 && args[0] == "help" {
+		args = []string{args[1], "--help"}
+	}
+	if len(args) == 0 || isHelp(args[0]) || args[0] == "help" {
 		usage(stdout)
 		return 0
 	}
@@ -92,6 +97,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	}
 	for _, c := range commands {
 		if c.name == args[0] {
+			if wantsHelp(args[1:]) {
+				commandUsage(e, c)
+				return 0
+			}
 			if err := c.run(e, args[1:]); err != nil {
 				if errors.Is(err, flag.ErrHelp) {
 					return 0
@@ -107,6 +116,31 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	return 2
 }
 
+func isHelp(a string) bool { return a == "-h" || a == "--help" || a == "-help" }
+
+func wantsHelp(args []string) bool {
+	for _, a := range args {
+		if a == "--" {
+			return false
+		}
+		if isHelp(a) {
+			return true
+		}
+	}
+	return false
+}
+
+// commandUsage mostra a ajuda de um comando sem executá-lo. Comandos com
+// opções (as que aparecem como "--x" em args) também listam os padrões.
+func commandUsage(e *Env, c command) {
+	fmt.Fprintf(e.Out, "%s\n\nUso: trama %s %s\n", c.summary, c.name, c.args)
+	if strings.Contains(c.args, "--") {
+		e.Err = e.Out
+		fmt.Fprintln(e.Out, "\nOpções:")
+		c.run(e, []string{"--help"})
+	}
+}
+
 func usage(w io.Writer) {
 	fmt.Fprintln(w, "trama — notas Markdown tecidas por wiki links")
 	fmt.Fprintln(w)
@@ -120,6 +154,7 @@ func usage(w io.Writer) {
 		}
 	}
 	fmt.Fprintln(w)
+	fmt.Fprintln(w, "Ajuda de um comando: trama <comando> --help  ou  trama help <comando>")
 	fmt.Fprintln(w, "O vault é encontrado por --vault, $TRAMA_VAULT ou subindo diretórios até achar .trama/.")
 }
 
@@ -175,13 +210,10 @@ func parseFlags(fs *flag.FlagSet, args []string) ([]string, error) {
 	return pos, fs.Parse(flags)
 }
 
-func newFlagSet(e *Env, name, args string) *flag.FlagSet {
+func newFlagSet(e *Env, name string) *flag.FlagSet {
 	fs := flag.NewFlagSet(name, flag.ContinueOnError)
 	fs.SetOutput(e.Err)
-	fs.Usage = func() {
-		fmt.Fprintf(e.Err, "Uso: trama %s %s\n", name, args)
-		fs.PrintDefaults()
-	}
+	fs.Usage = fs.PrintDefaults
 	return fs
 }
 
