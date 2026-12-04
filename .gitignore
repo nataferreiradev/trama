@@ -1,0 +1,5 @@
+/trama
+/trama.exe
+/dist/
+*.test
+*.out
